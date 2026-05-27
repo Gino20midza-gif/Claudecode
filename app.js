@@ -30,7 +30,7 @@ Chart.defaults.font.family = '-apple-system, BlinkMacSystemFont, Segoe UI, Robot
 
 document.addEventListener('DOMContentLoaded', init);
 
-function init() {
+async function init() {
     setupNavigation();
     setupPeriodSelect();
     setupRefresh();
@@ -38,10 +38,54 @@ function init() {
     setupPlanningModal();
     setupPlanningDragDrop();
 
+    await loadLiveData();
     render();
     updateLastUpdate();
 
     setInterval(updateLastUpdate, 60000);
+}
+
+async function loadLiveData() {
+    if (location.protocol === 'file:') return; // standalone build, geen fetch
+    try {
+        const res = await fetch('data/live.json', { cache: 'no-store' });
+        if (!res.ok) throw new Error('no live data');
+        const live = await res.json();
+
+        const hasAny = live.platforms && Object.keys(live.platforms).length > 0;
+        if (!hasAny) {
+            console.info('[dashboard] Geen live data beschikbaar — demo data wordt getoond.');
+            showDemoBanner();
+            return;
+        }
+
+        for (const p of ['tiktok', 'instagram', 'facebook']) {
+            if (live.platforms[p]) {
+                DEMO_DATA.platforms[p] = { ...DEMO_DATA.platforms[p], ...live.platforms[p] };
+            }
+        }
+        if (live.videos?.length) DEMO_DATA.videos = live.videos;
+        if (live.ttEngagement) DEMO_DATA.ttEngagement = live.ttEngagement;
+        if (live.igFormat) DEMO_DATA.igFormat = live.igFormat;
+        if (live.fbReactions) DEMO_DATA.fbReactions = live.fbReactions;
+        if (live.generatedAt) {
+            const d = new Date(live.generatedAt);
+            window.__lastSync = d;
+        }
+        console.info('[dashboard] Live data geladen:', Object.keys(live.platforms).join(', '));
+    } catch (e) {
+        console.info('[dashboard] Live data niet beschikbaar — demo data wordt getoond.');
+        showDemoBanner();
+    }
+}
+
+function showDemoBanner() {
+    if (document.getElementById('demoBanner')) return;
+    const banner = document.createElement('div');
+    banner.id = 'demoBanner';
+    banner.style.cssText = 'background:linear-gradient(90deg,#6366f1,#8b5cf6);color:#fff;padding:10px 20px;text-align:center;font-size:13px;font-weight:500';
+    banner.innerHTML = '🎬 Demo data wordt getoond — koppel je social media accounts via <code style="background:rgba(0,0,0,0.25);padding:2px 6px;border-radius:4px">docs/SETUP.md</code> voor live cijfers';
+    document.body.insertBefore(banner, document.body.firstChild);
 }
 
 function setupNavigation() {
@@ -558,5 +602,6 @@ function escapeHTML(str) {
 }
 
 function updateLastUpdate() {
-    document.getElementById('lastUpdate').textContent = new Date().toLocaleTimeString('nl-NL', { hour: '2-digit', minute: '2-digit' });
+    const t = window.__lastSync || new Date();
+    document.getElementById('lastUpdate').textContent = t.toLocaleTimeString('nl-NL', { hour: '2-digit', minute: '2-digit' });
 }
