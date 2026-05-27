@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Arena Market - Social Media Dashboard</title>
+    <link rel="stylesheet" href="styles.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+</head>
+<body>
+    <div class="app">
+        <aside class="sidebar">
+            <div class="logo">
+                <div class="logo-icon">AM</div>
+                <div class="logo-text">
+                    <h1>Arena Market</h1>
+                    <span>arenamarket.nl</span>
+                </div>
+            </div>
+            <nav class="nav">
+                <button class="nav-item active" data-view="overview">
+                    <span class="nav-icon">📊</span>
+                    <span>Overzicht</span>
+                </button>
+                <button class="nav-item" data-view="tiktok">
+                    <span class="nav-icon">🎵</span>
+                    <span>TikTok</span>
+                </button>
+                <button class="nav-item" data-view="instagram">
+                    <span class="nav-icon">📸</span>
+                    <span>Instagram</span>
+                </button>
+                <button class="nav-item" data-view="facebook">
+                    <span class="nav-icon">👥</span>
+                    <span>Facebook</span>
+                </button>
+                <button class="nav-item" data-view="videos">
+                    <span class="nav-icon">🎬</span>
+                    <span>Video's</span>
+                </button>
+                <button class="nav-item" data-view="planning">
+                    <span class="nav-icon">📅</span>
+                    <span>Planning</span>
+                </button>
+            </nav>
+            <div class="sidebar-footer">
+                <div class="status-indicator">
+                    <span class="status-dot"></span>
+                    <span>Live sync actief</span>
+                </div>
+                <span class="last-update">Laatste update: <span id="lastUpdate">net</span></span>
+            </div>
+        </aside>
+
+        <main class="main">
+            <header class="topbar">
+                <div>
+                    <h2 id="pageTitle">Overzicht</h2>
+                    <p id="pageSubtitle" class="subtitle">Real-time prestaties van al je social media kanalen</p>
+                </div>
+                <div class="topbar-actions">
+                    <select id="periodSelect" class="select">
+                        <option value="7">Laatste 7 dagen</option>
+                        <option value="30" selected>Laatste 30 dagen</option>
+                        <option value="90">Laatste 90 dagen</option>
+                        <option value="365">Laatste jaar</option>
+                    </select>
+                    <button class="btn-primary" id="refreshBtn">
+                        <span>↻</span> Vernieuwen
+                    </button>
+                </div>
+            </header>
+
+            <!-- OVERVIEW -->
+            <section class="view active" id="view-overview">
+                <div class="kpi-grid">
+                    <div class="kpi-card">
+                        <div class="kpi-label">Totaal Volgers</div>
+                        <div class="kpi-value" id="kpi-followers">0</div>
+                        <div class="kpi-change positive" id="kpi-followers-change">+0%</div>
+                    </div>
+                    <div class="kpi-card">
+                        <div class="kpi-label">Totaal Views</div>
+                        <div class="kpi-value" id="kpi-views">0</div>
+                        <div class="kpi-change positive" id="kpi-views-change">+0%</div>
+                    </div>
+                    <div class="kpi-card">
+                        <div class="kpi-label">Engagement Rate</div>
+                        <div class="kpi-value" id="kpi-engagement">0%</div>
+                        <div class="kpi-change positive" id="kpi-engagement-change">+0%</div>
+                    </div>
+                    <div class="kpi-card">
+                        <div class="kpi-label">Gepubliceerde Video's</div>
+                        <div class="kpi-value" id="kpi-videos">0</div>
+                        <div class="kpi-change neutral" id="kpi-videos-change">deze periode</div>
+                    </div>
+                </div>
+
+                <div class="grid-2">
+                    <div class="card">
+                        <div class="card-header">
+                            <h3>Groei per platform</h3>
+                            <span class="badge">Volgers</span>
+                        </div>
+                        <div class="chart-container">
+                            <canvas id="growthChart"></canvas>
+                        </div>
+                    </div>
+                    <div class="card">
+                        <div class="card-header">
+                            <h3>Views per platform</h3>
+                            <span class="badge">Vandaag</span>
+                        </div>
+                        <div class="chart-container">
+                            <canvas id="viewsChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="grid-3">
+                    <div class="platform-card tiktok">
+                        <div class="platform-header">
+                            <span class="platform-icon">🎵</span>
+                            <h4>TikTok</h4>
+                        </div>
+                        <div class="platform-stats">
+                            <div><span class="stat-label">Volgers</span><span class="stat-value" id="tt-followers">0</span></div>
+                            <div><span class="stat-label">Views (30d)</span><span class="stat-value" id="tt-views">0</span></div>
+                            <div><span class="stat-label">Likes</span><span class="stat-value" id="tt-likes">0</span></div>
+                            <div><span class="stat-label">Engagement</span><span class="stat-value" id="tt-engagement">0%</span></div>
+                        </div>
+                    </div>
+                    <div class="platform-card instagram">
+                        <div class="platform-header">
+                            <span class="platform-icon">📸</span>
+                            <h4>Instagram</h4>
+                        </div>
+                        <div class="platform-stats">
+                            <div><span class="stat-label">Volgers</span><span class="stat-value" id="ig-followers">0</span></div>
+                            <div><span class="stat-label">Views (30d)</span><span class="stat-value" id="ig-views">0</span></div>
+                            <div><span class="stat-label">Likes</span><span class="stat-value" id="ig-likes">0</span></div>
+                            <div><span class="stat-label">Engagement</span><span class="stat-value" id="ig-engagement">0%</span></div>
+                        </div>
+                    </div>
+                    <div class="platform-card facebook">
+                        <div class="platform-header">
+                            <span class="platform-icon">👥</span>
+                            <h4>Facebook</h4>
+                        </div>
+                        <div class="platform-stats">
+                            <div><span class="stat-label">Volgers</span><span class="stat-value" id="fb-followers">0</span></div>
+                            <div><span class="stat-label">Views (30d)</span><span class="stat-value" id="fb-views">0</span></div>
+                            <div><span class="stat-label">Likes</span><span class="stat-value" id="fb-likes">0</span></div>
+                            <div><span class="stat-label">Engagement</span><span class="stat-value" id="fb-engagement">0%</span></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <h3>Top presterende video's</h3>
+                        <span class="badge">Top 5</span>
+                    </div>
+                    <div class="video-table" id="topVideosTable"></div>
+                </div>
+            </section>
+
+            <!-- TIKTOK -->
+            <section class="view" id="view-tiktok">
+                <div class="kpi-grid">
+                    <div class="kpi-card"><div class="kpi-label">Volgers</div><div class="kpi-value" id="tt-page-followers">0</div><div class="kpi-change positive" id="tt-page-followers-change">+0%</div></div>
+                    <div class="kpi-card"><div class="kpi-label">Totaal Views</div><div class="kpi-value" id="tt-page-views">0</div><div class="kpi-change positive" id="tt-page-views-change">+0%</div></div>
+                    <div class="kpi-card"><div class="kpi-label">Gem. Watch Time</div><div class="kpi-value" id="tt-page-watch">0s</div><div class="kpi-change positive" id="tt-page-watch-change">+0%</div></div>
+                    <div class="kpi-card"><div class="kpi-label">Shares</div><div class="kpi-value" id="tt-page-shares">0</div><div class="kpi-change positive" id="tt-page-shares-change">+0%</div></div>
+                </div>
+                <div class="grid-2">
+                    <div class="card"><div class="card-header"><h3>Views over tijd</h3></div><div class="chart-container"><canvas id="ttViewsChart"></canvas></div></div>
+                    <div class="card"><div class="card-header"><h3>Engagement breakdown</h3></div><div class="chart-container"><canvas id="ttEngagementChart"></canvas></div></div>
+                </div>
+                <div class="card">
+                    <div class="card-header"><h3>TikTok Video's</h3></div>
+                    <div class="video-table" id="ttVideosTable"></div>
+                </div>
+            </section>
+
+            <!-- INSTAGRAM -->
+            <section class="view" id="view-instagram">
+                <div class="kpi-grid">
+                    <div class="kpi-card"><div class="kpi-label">Volgers</div><div class="kpi-value" id="ig-page-followers">0</div><div class="kpi-change positive" id="ig-page-followers-change">+0%</div></div>
+                    <div class="kpi-card"><div class="kpi-label">Reach</div><div class="kpi-value" id="ig-page-reach">0</div><div class="kpi-change positive" id="ig-page-reach-change">+0%</div></div>
+                    <div class="kpi-card"><div class="kpi-label">Profielbezoeken</div><div class="kpi-value" id="ig-page-profile">0</div><div class="kpi-change positive" id="ig-page-profile-change">+0%</div></div>
+                    <div class="kpi-card"><div class="kpi-label">Saves</div><div class="kpi-value" id="ig-page-saves">0</div><div class="kpi-change positive" id="ig-page-saves-change">+0%</div></div>
+                </div>
+                <div class="grid-2">
+                    <div class="card"><div class="card-header"><h3>Reach &amp; impressies</h3></div><div class="chart-container"><canvas id="igReachChart"></canvas></div></div>
+                    <div class="card"><div class="card-header"><h3>Reels vs Posts</h3></div><div class="chart-container"><canvas id="igFormatChart"></canvas></div></div>
+                </div>
+                <div class="card">
+                    <div class="card-header"><h3>Instagram Reels &amp; Posts</h3></div>
+                    <div class="video-table" id="igVideosTable"></div>
+                </div>
+            </section>
+
+            <!-- FACEBOOK -->
+            <section class="view" id="view-facebook">
+                <div class="kpi-grid">
+                    <div class="kpi-card"><div class="kpi-label">Page Likes</div><div class="kpi-value" id="fb-page-followers">0</div><div class="kpi-change positive" id="fb-page-followers-change">+0%</div></div>
+                    <div class="kpi-card"><div class="kpi-label">Video Views</div><div class="kpi-value" id="fb-page-views">0</div><div class="kpi-change positive" id="fb-page-views-change">+0%</div></div>
+                    <div class="kpi-card"><div class="kpi-label">Reacties</div><div class="kpi-value" id="fb-page-reactions">0</div><div class="kpi-change positive" id="fb-page-reactions-change">+0%</div></div>
+                    <div class="kpi-card"><div class="kpi-label">Reach</div><div class="kpi-value" id="fb-page-reach">0</div><div class="kpi-change positive" id="fb-page-reach-change">+0%</div></div>
+                </div>
+                <div class="grid-2">
+                    <div class="card"><div class="card-header"><h3>Page reach</h3></div><div class="chart-container"><canvas id="fbReachChart"></canvas></div></div>
+                    <div class="card"><div class="card-header"><h3>Reacties verdeling</h3></div><div class="chart-container"><canvas id="fbReactionsChart"></canvas></div></div>
+                </div>
+                <div class="card">
+                    <div class="card-header"><h3>Facebook Video's</h3></div>
+                    <div class="video-table" id="fbVideosTable"></div>
+                </div>
+            </section>
+
+            <!-- VIDEOS -->
+            <section class="view" id="view-videos">
+                <div class="filter-bar">
+                    <div class="filter-group">
+                        <label>Platform</label>
+                        <select id="videoPlatformFilter" class="select">
+                            <option value="all">Alle platforms</option>
+                            <option value="tiktok">TikTok</option>
+                            <option value="instagram">Instagram</option>
+                            <option value="facebook">Facebook</option>
+                        </select>
+                    </div>
+                    <div class="filter-group">
+                        <label>Sorteer op</label>
+                        <select id="videoSortBy" class="select">
+                            <option value="date">Datum (nieuwste)</option>
+                            <option value="views">Views</option>
+                            <option value="engagement">Engagement</option>
+                            <option value="likes">Likes</option>
+                        </select>
+                    </div>
+                    <div class="filter-group">
+                        <label>Zoek</label>
+                        <input id="videoSearch" type="text" placeholder="Titel of tag..." class="input">
+                    </div>
+                </div>
+                <div class="video-grid" id="allVideosGrid"></div>
+            </section>
+
+            <!-- PLANNING -->
+            <section class="view" id="view-planning">
+                <div class="card">
+                    <div class="card-header">
+                        <h3>Content Planning</h3>
+                        <button class="btn-primary" id="addVideoBtn">+ Nieuwe video</button>
+                    </div>
+                    <div class="planning-board" id="planningBoard">
+                        <div class="planning-column" data-status="idea">
+                            <h4>💡 Ideeën</h4>
+                            <div class="planning-items" data-status="idea"></div>
+                        </div>
+                        <div class="planning-column" data-status="filming">
+                            <h4>🎥 Filming</h4>
+                            <div class="planning-items" data-status="filming"></div>
+                        </div>
+                        <div class="planning-column" data-status="editing">
+                            <h4>✂️ Editing</h4>
+                            <div class="planning-items" data-status="editing"></div>
+                        </div>
+                        <div class="planning-column" data-status="scheduled">
+                            <h4>📅 Ingepland</h4>
+                            <div class="planning-items" data-status="scheduled"></div>
+                        </div>
+                        <div class="planning-column" data-status="published">
+                            <h4>✅ Gepubliceerd</h4>
+                            <div class="planning-items" data-status="published"></div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- Modal voor nieuwe video -->
+    <div class="modal" id="videoModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Nieuwe video</h3>
+                <button class="modal-close" id="modalClose">×</button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label>Titel</label>
+                    <input type="text" id="newVideoTitle" class="input" placeholder="Bv. Aanbieding van de week">
+                </div>
+                <div class="form-group">
+                    <label>Platform(s)</label>
+                    <div class="checkbox-group">
+                        <label><input type="checkbox" value="tiktok" checked> TikTok</label>
+                        <label><input type="checkbox" value="instagram" checked> Instagram</label>
+                        <label><input type="checkbox" value="facebook" checked> Facebook</label>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Status</label>
+                    <select id="newVideoStatus" class="select">
+                        <option value="idea">Idee</option>
+                        <option value="filming">Filming</option>
+                        <option value="editing">Editing</option>
+                        <option value="scheduled">Ingepland</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Geplande datum</label>
+                    <input type="date" id="newVideoDate" class="input">
+                </div>
+                <div class="form-group">
+                    <label>Notities</label>
+                    <textarea id="newVideoNotes" class="input" rows="3" placeholder="Optioneel..."></textarea>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn-secondary" id="modalCancel">Annuleren</button>
+                <button class="btn-primary" id="modalSave">Opslaan</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="data.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>
